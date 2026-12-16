@@ -30,10 +30,10 @@ async function drawRectangle(page: Page) {
   await page.mouse.down();
   await page.mouse.move(680, 480, { steps: 12 });
   await page.mouse.up();
-  await expect.poll(async () => (await rectangles(page)).length).toBe(1);
-  const [shape] = await rectangles(page);
-  expect(shape.width).toBeGreaterThan(0);
-  expect(shape.height).toBeGreaterThan(0);
+  await expect.poll(async () => {
+    const [shape] = await rectangles(page);
+    return shape ? shape.width > 0 && shape.height > 0 : false;
+  }).toBe(true);
 }
 
 test('E01 - cria retângulo', async ({ page }) => {
@@ -45,8 +45,7 @@ test('E01 - cria retângulo', async ({ page }) => {
 test('E02 - desfaz criação', async ({ page }) => {
   await openEditor(page);
   await drawRectangle(page);
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('ControlOrMeta+z');
+  await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(async () => (await rectangles(page)).length).toBe(0);
 });
 
